@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { Lock, Mail, AlertCircle } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -39,12 +38,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center pt-20 pb-12 px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
+      <div className="w-full max-w-md">
         <div className="bg-white border border-gray-200 p-8">
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-[#292323] flex items-center justify-center mx-auto mb-4">
@@ -134,7 +128,7 @@ export default function AdminLoginPage() {
             Back to website
           </Link>
         </p>
-      </motion.div>
+      </div>
     </div>
   );
 }

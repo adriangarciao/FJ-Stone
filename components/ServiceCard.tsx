@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Reveal from './Reveal';
 import {
   Grid3X3,
   Layers,
@@ -21,14 +20,13 @@ const iconMap: Record<string, React.ComponentType<{ size?: number; className?: s
 
 interface ServiceCardProps {
   service: Service;
-  index?: number;
 }
 
-export default function ServiceCard({ service, index = 0 }: ServiceCardProps) {
+export default function ServiceCard({ service }: ServiceCardProps) {
   const Icon = iconMap[service.icon] || Grid3X3;
 
   return (
-    <Reveal delay={index * 0.1} className="h-full">
+    <div className="h-full">
       <div className="h-full bg-white border border-gray-200 p-8 group hover:shadow-xl hover:-translate-y-[5px] transition-[box-shadow,transform] duration-300">
       <div className="w-14 h-14 bg-[#990303]/10 flex items-center justify-center mb-6 group-hover:bg-[#990303]/20 transition-colors">
         <Icon size={28} className="text-[#990303]" />
@@ -63,7 +61,7 @@ export default function ServiceCard({ service, index = 0 }: ServiceCardProps) {
         </svg>
       </Link>
       </div>
-    </Reveal>
+    </div>
   );
 }
 

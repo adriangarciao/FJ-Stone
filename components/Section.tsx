@@ -1,5 +1,4 @@
 import { ReactNode } from 'react';
-import Reveal from './Reveal';
 
 interface SectionProps {
   children: ReactNode;
@@ -25,13 +24,7 @@ export default function Section({
       id={id}
       className={`py-20 lg:py-28 ${bgClasses[background]} ${className}`}
     >
-      <Reveal
-        duration={0.6}
-        margin="-100px"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-      >
-        {children}
-      </Reveal>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">{children}</div>
     </section>
   );
 }

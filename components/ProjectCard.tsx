@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { Project } from '@/lib/types';
 import { getProjectImageUrl } from '@/lib/supabase/storage';
 import { usePreloadedLazyLoad } from '@/hooks/usePreloadedLazyLoad';
-import Reveal from './Reveal';
 
 interface ProjectCardProps {
   project: Project;
@@ -29,11 +28,11 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
   });
 
   return (
-    <Reveal delay={index * 0.1}>
+    <div>
       <Link href={`/portfolio/${project.slug}`} className="block group">
         <div
           ref={ref}
-          className="relative overflow-hidden bg-gray-200 aspect-[4/3] transition-transform duration-200 hover:scale-[1.02]"
+          className="relative overflow-hidden bg-gray-200 aspect-[4/3]"
         >
           {/* Blur placeholder — always visible until full image loads */}
           {blurDataURL && (
@@ -82,6 +81,6 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
           </h3>
         </div>
       </Link>
-    </Reveal>
+    </div>
   );
 }

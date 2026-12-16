@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { ShieldX } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -17,12 +16,7 @@ export default function UnauthorizedPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="text-center"
-      >
+      <div className="text-center">
         <div className="w-20 h-20 bg-red-100 flex items-center justify-center mx-auto mb-6 rounded-full">
           <ShieldX size={40} className="text-red-500" />
         </div>
@@ -45,7 +39,7 @@ export default function UnauthorizedPage() {
             Go to Website
           </Link>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
