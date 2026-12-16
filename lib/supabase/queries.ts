@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient } from './server';
-import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { createPublicClient } from './public';
 import { unstable_cache } from 'next/cache';
 import type { Project, Review, SiteSettings } from '../types';
 import { portfolioProjects, getFeaturedPortfolioProjects } from '@/src/data/portfolioImages';
@@ -18,14 +18,12 @@ const defaultSiteSettings: SiteSettings = {
   updated_at: new Date().toISOString(),
 };
 
-// Uses a cookie-free client so this can safely run inside unstable_cache
-// (the SSR createClient requires request context via cookies())
+// Public read functions use the cookie-free client (./public) so the pages that
+// call them stay static/ISR. Only session-dependent reads use createClient().
+
 const getCachedSiteSettings = unstable_cache(
   async (): Promise<SiteSettings> => {
-    const supabase = createSupabaseClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    );
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('site_settings')
       .select('*')
@@ -52,37 +50,23 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
 export async function getPublishedProjects(): Promise<Project[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
+    // One query: projects with their images embedded, images in sort_order.
     const { data: projects, error } = await supabase
       .from('projects')
-      .select('*')
+      .select('*, images:project_images(*)')
       .eq('is_published', true)
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .order('sort_order', { referencedTable: 'project_images', ascending: true });
 
     if (error || !projects || projects.length === 0) {
-      // Fallback to local portfolio data
-      console.log('Using local portfolio data');
+      console.error('Falling back to local portfolio data:', error ?? 'no published projects');
       return addBlurToProjects(portfolioProjects);
     }
 
-    // Fetch images for each project (blur_data_url comes from DB automatically via select('*'))
-    const projectsWithImages = await Promise.all(
-      projects.map(async (project) => {
-        const { data: images } = await supabase
-          .from('project_images')
-          .select('*')
-          .eq('project_id', project.id)
-          .order('sort_order', { ascending: true });
-
-        return {
-          ...project,
-          images: images || [],
-        } as Project;
-      })
-    );
-
-    return projectsWithImages;
-  } catch {
+    return projects as Project[];
+  } catch (err) {
+    console.error('Falling back to local portfolio data:', err);
     // Fallback to local portfolio data — blur must be generated since it's not in DB
     return addBlurToProjects(portfolioProjects);
   }
@@ -90,46 +74,26 @@ export async function getPublishedProjects(): Promise<Project[]> {
 
 export async function getFeaturedProjects(): Promise<Project[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
+    // One query: featured projects with only their cover image (first by sort_order).
     const { data: projects, error } = await supabase
       .from('projects')
-      .select('*')
+      .select('*, images:project_images(*)')
       .eq('is_published', true)
       .eq('featured', true)
       .order('created_at', { ascending: false })
+      .order('sort_order', { referencedTable: 'project_images', ascending: true })
+      .limit(1, { referencedTable: 'project_images' })
       .limit(6);
 
     if (error || !projects || projects.length === 0) {
-      // Fallback to local portfolio data
+      console.error('Falling back to local featured projects:', error ?? 'no featured projects');
       return addBlurToProjects(getFeaturedPortfolioProjects());
     }
 
-    // Fetch the cover image for every project in a single query (avoids N+1),
-    // then keep the first image per project by sort_order.
-    const projectIds = projects.map((p) => p.id);
-    const { data: allImages } = await supabase
-      .from('project_images')
-      .select('*')
-      .in('project_id', projectIds)
-      .order('sort_order', { ascending: true });
-
-    const coverByProject = new Map<string, NonNullable<typeof allImages>[number]>();
-    for (const image of allImages || []) {
-      if (!coverByProject.has(image.project_id)) {
-        coverByProject.set(image.project_id, image);
-      }
-    }
-
-    const projectsWithImages = projects.map((project) => {
-      const cover = coverByProject.get(project.id);
-      return {
-        ...project,
-        images: cover ? [cover] : [],
-      } as Project;
-    });
-
-    return projectsWithImages;
-  } catch {
+    return projects as Project[];
+  } catch (err) {
+    console.error('Falling back to local featured projects:', err);
     // Fallback to local portfolio data — blur must be generated since it's not in DB
     return addBlurToProjects(getFeaturedPortfolioProjects());
   }
@@ -137,10 +101,14 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 
 export async function getProjectBySlug(slug: string, includeUnpublished = false): Promise<Project | null> {
   try {
-    const supabase = await createClient();
+    // Unpublished rows are only visible through the user's (admin) session.
+    const supabase = includeUnpublished ? await createClient() : createPublicClient();
 
-    // Build query - if includeUnpublished, check admin status first
-    let query = supabase.from('projects').select('*').eq('slug', slug);
+    let query = supabase
+      .from('projects')
+      .select('*, images:project_images(*)')
+      .eq('slug', slug)
+      .order('sort_order', { referencedTable: 'project_images', ascending: true });
 
     if (!includeUnpublished) {
       query = query.eq('is_published', true);
@@ -157,17 +125,7 @@ export async function getProjectBySlug(slug: string, includeUnpublished = false)
       return null;
     }
 
-    // Fetch images for the project
-    const { data: images } = await supabase
-      .from('project_images')
-      .select('*')
-      .eq('project_id', project.id)
-      .order('sort_order', { ascending: true });
-
-    return {
-      ...project,
-      images: images || [],
-    } as Project;
+    return project as Project;
   } catch {
     // Fallback to local portfolio data
     const localProject = portfolioProjects.find(p => p.slug === slug);
@@ -181,30 +139,15 @@ export async function getAllProjects(): Promise<Project[]> {
     const supabase = await createClient();
     const { data: projects, error } = await supabase
       .from('projects')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*, images:project_images(*)')
+      .order('created_at', { ascending: false })
+      .order('sort_order', { referencedTable: 'project_images', ascending: true });
 
     if (error || !projects) {
       return [];
     }
 
-    // Fetch images for each project
-    const projectsWithImages = await Promise.all(
-      projects.map(async (project) => {
-        const { data: images } = await supabase
-          .from('project_images')
-          .select('*')
-          .eq('project_id', project.id)
-          .order('sort_order', { ascending: true });
-
-        return {
-          ...project,
-          images: images || [],
-        } as Project;
-      })
-    );
-
-    return projectsWithImages;
+    return projects as Project[];
   } catch {
     return [];
   }
@@ -212,7 +155,7 @@ export async function getAllProjects(): Promise<Project[]> {
 
 export async function getPublishedReviews(): Promise<Review[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('reviews')
       .select('*')
@@ -232,7 +175,7 @@ export async function getPublishedReviews(): Promise<Review[]> {
 
 export async function getFeaturedReviews(): Promise<Review[]> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('reviews')
       .select('*')

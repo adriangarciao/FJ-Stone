@@ -74,6 +74,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     // Revalidate pages
     revalidatePath('/admin/projects');
     revalidatePath('/portfolio');
+    revalidatePath('/');
     if (project?.slug) {
       revalidatePath(`/portfolio/${project.slug}`);
     }
@@ -172,6 +173,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     // Revalidate pages
     revalidatePath('/admin/projects');
     revalidatePath('/portfolio');
+    revalidatePath('/');
     if (project?.slug) {
       revalidatePath(`/portfolio/${project.slug}`);
     }

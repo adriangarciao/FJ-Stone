@@ -146,6 +146,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     // Revalidate pages
     revalidatePath('/admin/projects');
     revalidatePath('/portfolio');
+    revalidatePath('/');
     revalidatePath(`/portfolio/${project.slug}`);
 
     if (errors.length > 0 && uploadedImages.length === 0) {

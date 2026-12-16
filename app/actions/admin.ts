@@ -160,6 +160,7 @@ export async function uploadProjectImage(
 
   revalidatePath('/admin/projects');
   revalidatePath('/portfolio');
+  revalidatePath('/');
 
   return { success: true };
 }
@@ -183,6 +184,7 @@ export async function deleteProjectImage(imageId: string, storagePath: string) {
 
   revalidatePath('/admin/projects');
   revalidatePath('/portfolio');
+  revalidatePath('/');
 
   return { success: true };
 }
@@ -358,8 +360,8 @@ export async function updateSiteSettings(formData: FormData) {
 
   revalidateTag('site-settings', 'max');
   revalidatePath('/admin/settings');
-  revalidatePath('/');
-  revalidatePath('/contact');
+  // Settings feed the footer on every page (root layout), so refresh them all.
+  revalidatePath('/', 'layout');
 
   return { success: true };
 }

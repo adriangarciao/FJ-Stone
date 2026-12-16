@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { z } from 'zod';
 
@@ -100,6 +101,21 @@ export async function POST(request: Request) {
         { error: 'Failed to update content' },
         { status: 500 }
       );
+    }
+
+    // Public pages are statically rendered; refresh the one this block lives on.
+    const pagePaths: Record<string, string> = {
+      home: '/',
+      services: '/services',
+      portfolio: '/portfolio',
+      contact: '/contact',
+    };
+    const path = pagePaths[data.page];
+    if (path) {
+      revalidatePath(path);
+    } else {
+      // Unknown/global block: refresh every page under the root layout.
+      revalidatePath('/', 'layout');
     }
 
     return NextResponse.json({
