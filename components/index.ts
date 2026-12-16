@@ -1,7 +1,6 @@
 export { default as Navbar } from './Navbar';
 export { default as Footer } from './Footer';
 export { default as Hero } from './Hero';
-export { default as Reveal } from './Reveal';
 export { default as Section, SectionHeader } from './Section';
 export { default as AreasWeServe } from './AreasWeServe';
 export { default as StructuredData } from './StructuredData';

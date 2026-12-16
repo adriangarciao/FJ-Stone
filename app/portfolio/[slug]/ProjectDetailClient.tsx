@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
 import { ArrowLeft, ChevronLeft, ChevronRight, Pencil, Eye, EyeOff, Star, Loader2 } from 'lucide-react';
 import { useState, useCallback, useEffect } from 'react';
 import { Section, ImageLightbox } from '@/components';
@@ -196,12 +195,7 @@ export default function ProjectDetailClient({
         <div className="absolute inset-0 bg-gradient-to-br from-[#292323] to-[#71706e]" />
         <div className="relative z-10 w-full">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="text-center"
-            >
+            <div className="text-center">
               <Link
                 href="/portfolio"
                 className="inline-flex items-center text-white/80 hover:text-white mb-8 transition-colors"
@@ -217,7 +211,7 @@ export default function ProjectDetailClient({
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
                 {project.title}
               </h1>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -226,12 +220,7 @@ export default function ProjectDetailClient({
       <Section background="white">
         <div className="grid lg:grid-cols-2 gap-12">
           {/* Main Image / Carousel */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className="relative"
-          >
+          <div className="relative">
             <div
               className="relative aspect-[4/3] bg-gradient-to-br from-[#292323] to-[#71706e] flex items-center justify-center overflow-hidden cursor-pointer"
               onClick={() => {
@@ -304,14 +293,10 @@ export default function ProjectDetailClient({
               </p>
             )}
 
-          </motion.div>
+          </div>
 
           {/* Project Details */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
+          <div>
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
               Project Details
             </h2>
@@ -350,7 +335,7 @@ export default function ProjectDetailClient({
             >
               Request a Similar Project
             </Link>
-          </motion.div>
+          </div>
         </div>
       </Section>
 

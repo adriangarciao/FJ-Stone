@@ -1,18 +1,13 @@
 import { Star, Quote } from 'lucide-react';
 import { Review } from '@/lib/types';
-import Reveal from './Reveal';
 
 interface ReviewCardProps {
   review: Review;
-  index?: number;
 }
 
-export default function ReviewCard({ review, index = 0 }: ReviewCardProps) {
+export default function ReviewCard({ review }: ReviewCardProps) {
   return (
-    <Reveal
-      delay={index * 0.1}
-      className="bg-white border border-gray-200 p-8 relative"
-    >
+    <div className="bg-white border border-gray-200 p-8 relative">
       {/* Quote Icon */}
       <Quote
         size={40}
@@ -46,7 +41,7 @@ export default function ReviewCard({ review, index = 0 }: ReviewCardProps) {
           )}
         </div>
       </div>
-    </Reveal>
+    </div>
   );
 }
 

@@ -9,7 +9,6 @@ import {
   ServiceCard,
   ProjectCard,
   ReviewCard,
-  Reveal,
 } from '@/components';
 import type { SiteSettings, Project, Review, Service, ContentBlock } from '@/lib/types';
 
@@ -54,8 +53,8 @@ export default function HomePageClient({
           subtitle="From elegant patios to sturdy retaining walls, we deliver exceptional hardscaping solutions tailored to your vision."
         />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featuredServices.map((service, index) => (
-            <ServiceCard key={service.id} service={service} index={index} />
+          {featuredServices.map((service) => (
+            <ServiceCard key={service.id} service={service} />
           ))}
         </div>
         <div className="text-center mt-12">
@@ -80,27 +79,16 @@ export default function HomePageClient({
             />
             <ul className="space-y-4">
               {whyChooseUs.map((item, index) => (
-                <Reveal
-                  key={index}
-                  as="li"
-                  variant="left"
-                  duration={0.4}
-                  delay={index * 0.1}
-                  className="flex items-start gap-3"
-                >
+                <li key={index} className="flex items-start gap-3">
                   <div className="w-6 h-6 bg-[#990303] flex items-center justify-center flex-shrink-0 mt-0.5">
                     <Check size={16} className="text-white" />
                   </div>
                   <span className="text-gray-700">{item}</span>
-                </Reveal>
+                </li>
               ))}
             </ul>
           </div>
-          <Reveal
-            variant="scale"
-            duration={0.6}
-            className="relative aspect-[4/3] bg-white flex items-center justify-center p-8"
-          >
+          <div className="relative aspect-[4/3] bg-white flex items-center justify-center p-8">
             <div className="relative w-full h-full">
               <Image
                 src="/images/fjstonelogo_cropped.webp"
@@ -110,7 +98,7 @@ export default function HomePageClient({
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
             </div>
-          </Reveal>
+          </div>
         </div>
       </Section>
 
@@ -153,8 +141,8 @@ export default function HomePageClient({
         />
         {featuredReviews.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredReviews.map((review, index) => (
-              <ReviewCard key={review.id} review={review} index={index} />
+            {featuredReviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
             ))}
           </div>
         ) : (
@@ -167,28 +155,21 @@ export default function HomePageClient({
       {/* CTA Section */}
       <Section background="dark">
         <div className="text-center">
-          <Reveal
-            as="h2"
-            className="text-3xl sm:text-4xl font-bold text-white mb-4"
-          >
+          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
             Ready to Transform Your Outdoor Space?
-          </Reveal>
-          <Reveal
-            as="p"
-            delay={0.1}
-            className="text-gray-300 text-lg max-w-2xl mx-auto mb-8"
-          >
+          </h2>
+          <p className="text-gray-300 text-lg max-w-2xl mx-auto mb-8">
             Contact us today for a free consultation and estimate. Let&apos;s bring your
             vision to life.
-          </Reveal>
-          <Reveal delay={0.2}>
+          </p>
+          <div>
             <Link
               href="/contact"
               className="inline-block bg-[#990303] hover:bg-[#71706e] text-white border-2 border-white px-10 py-4 font-semibold text-lg transition-colors"
             >
               Get Your Free Quote
             </Link>
-          </Reveal>
+          </div>
         </div>
       </Section>
     </>

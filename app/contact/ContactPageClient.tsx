@@ -2,7 +2,6 @@
 
 import { useState, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Send, CheckCircle, Upload, X } from 'lucide-react';
 import { Section } from '@/components';
 import { submitQuoteRequest } from '@/app/actions/quote';
@@ -148,11 +147,7 @@ export default function ContactPageClient({
         <section className="relative min-h-[50vh] flex items-center justify-center bg-[#292323] pt-20">
           <div className="absolute inset-0 bg-gradient-to-br from-[#292323] to-[#71706e]" />
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-20">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-            >
+            <div>
               <CheckCircle size={64} className="text-[#990303] mx-auto mb-6" />
               <h1 className="text-3xl sm:text-4xl font-bold text-white mb-4">
                 Thank You!
@@ -166,7 +161,7 @@ export default function ContactPageClient({
                   Reference ID: <span className="font-mono">{requestId.slice(0, 8)}</span>
                 </p>
               )}
-            </motion.div>
+            </div>
           </div>
         </section>
         <Section background="white">
@@ -201,23 +196,13 @@ export default function ContactPageClient({
       <section className="relative min-h-[40vh] flex items-center justify-center bg-[#292323] pt-20">
         <div className="absolute inset-0 bg-gradient-to-br from-[#292323] to-[#71706e]" />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-16">
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-4xl sm:text-5xl font-bold text-white mb-6"
-          >
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6">
             Contact Us
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg text-gray-300 max-w-2xl mx-auto"
-          >
+          </h1>
+          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
             Ready to start your project? Fill out the form below for a free quote,
             or reach out directly.
-          </motion.p>
+          </p>
         </div>
       </section>
 
@@ -225,12 +210,7 @@ export default function ContactPageClient({
       <Section background="white">
         <div className="grid lg:grid-cols-3 gap-12">
           {/* Contact Information */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className="lg:col-span-1"
-          >
+          <div className="lg:col-span-1">
             <h2 className="text-2xl font-bold text-gray-900 mb-6">
               Get in Touch
             </h2>
@@ -280,15 +260,10 @@ export default function ContactPageClient({
                 </div>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Quote Request Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="lg:col-span-2"
-          >
+          <div className="lg:col-span-2">
             <div className="bg-gray-50 p-8 lg:p-10">
               <h2 className="text-2xl font-bold text-gray-900 mb-6">
                 Request a Free Quote
@@ -542,7 +517,7 @@ export default function ContactPageClient({
                 </button>
               </form>
             </div>
-          </motion.div>
+          </div>
         </div>
       </Section>
     </>
