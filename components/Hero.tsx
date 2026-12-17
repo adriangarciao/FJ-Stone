@@ -99,6 +99,11 @@ export default function Hero({
               fill
               className="object-cover"
               sizes="280px"
+              // The middle image is the only one shown on mobile and is the
+              // page's LCP element: preload it at high priority. The side
+              // images (desktop only) stay lazy so phones never download them.
+              preload={i === 1}
+              fetchPriority={i === 1 ? 'high' : undefined}
             />
           </div>
         ))}

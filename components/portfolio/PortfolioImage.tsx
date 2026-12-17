@@ -12,7 +12,8 @@ interface PortfolioImageProps {
   label: string;
   sizes: string;
   aspect?: 'aspect-[4/3]' | 'aspect-square';
-  priority?: boolean;
+  /** Preload at high priority (only the first, above-the-fold photo). */
+  preload?: boolean;
   onOpen: () => void;
   /** Optional overlay (e.g. "+8" on the last thumbnail). */
   overlay?: React.ReactNode;
@@ -28,7 +29,7 @@ export default function PortfolioImage({
   label,
   sizes,
   aspect = 'aspect-[4/3]',
-  priority = false,
+  preload = false,
   onOpen,
   overlay,
 }: PortfolioImageProps) {
@@ -47,7 +48,8 @@ export default function PortfolioImage({
           alt={image.alt || image.caption || fallbackAlt}
           fill
           sizes={sizes}
-          priority={priority}
+          preload={preload}
+          fetchPriority={preload ? 'high' : undefined}
           placeholder={image.blur_data_url ? 'blur' : 'empty'}
           blurDataURL={image.blur_data_url ?? undefined}
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"

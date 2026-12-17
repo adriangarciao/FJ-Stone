@@ -67,17 +67,19 @@ export default function EditModeWrapper({ children }: EditModeWrapperProps) {
     };
   }, []);
 
-  // Don't show edit UI while checking auth
-  if (isLoading) {
-    return <>{children}</>;
-  }
-
+  // Always render the provider so the page tree keeps the same shape. Swapping
+  // a fragment for the provider after the auth check made React unmount and
+  // rebuild the whole page for every visitor. Only the admin UI waits for it.
   return (
     <EditModeProvider initialIsAdmin={isAdmin}>
       {children}
-      <AdminEditToggle />
-      <EditorDrawer />
-      <ProjectEditorDrawer />
+      {!isLoading && (
+        <>
+          <AdminEditToggle />
+          <EditorDrawer />
+          <ProjectEditorDrawer />
+        </>
+      )}
     </EditModeProvider>
   );
 }
