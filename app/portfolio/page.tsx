@@ -1,24 +1,36 @@
 import type { Metadata } from 'next';
-import { getPublishedProjects } from '@/lib/supabase/queries';
+import { getPublishedProjects, getSiteSettings } from '@/lib/supabase/queries';
 import { PROJECT_CATEGORIES } from '@/lib/categories';
-import PortfolioPageClient from './PortfolioPageClient';
+import { siteSettings as defaultSettings } from '@/lib/dummy-data';
+import PortfolioPageClient, { type CategoryGroup } from './PortfolioPageClient';
 
 export const metadata: Metadata = {
-  title: 'Portfolio',
+  title: 'Hardscape Projects: Patios, Walkways & Driveways',
   description:
-    'Browse our gallery of completed hardscaping projects including patios, retaining walls, outdoor kitchens, and more. See the quality craftsmanship that sets us apart.',
+    'Photos of completed jobs: paver patios, walkways, driveways, retaining walls, outdoor living spaces, and masonry across the Chicago suburbs.',
   openGraph: {
-    title: 'Our Work | Portfolio',
+    title: 'Hardscape Projects: Patios, Walkways & Driveways',
     description:
-      'Browse our gallery of completed hardscaping projects including patios, retaining walls, outdoor kitchens, and more.',
+      'Photos of completed paver patios, walkways, driveways, retaining walls and outdoor living spaces.',
   },
 };
 
 export const revalidate = 60;
 
 export default async function PortfolioPage() {
-  const projects = await getPublishedProjects();
-  const filters = ['All', ...PROJECT_CATEGORIES.map((c) => c.label)];
+  const [projects, siteSettings] = await Promise.all([
+    getPublishedProjects(),
+    getSiteSettings(),
+  ]);
 
-  return <PortfolioPageClient projects={projects} filters={filters} />;
+  // Group in display order; every category renders, even when empty.
+  const groups: CategoryGroup[] = PROJECT_CATEGORIES.map((category) => ({
+    category,
+    projects: projects.filter((p) => p.category === category.key),
+  }));
+
+  // site_settings.phone can be null in the DB; fall back like Footer/Contact do.
+  const phone = siteSettings.phone || defaultSettings.phone;
+
+  return <PortfolioPageClient groups={groups} phone={phone} />;
 }

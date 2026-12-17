@@ -30,7 +30,7 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
 
   return (
     <div>
-      <Link href={`/portfolio/${project.slug}`} className="block group">
+      <Link href={`/portfolio#${project.category}`} className="block group">
         <div
           ref={ref}
           className="relative overflow-hidden bg-gray-200 aspect-[4/3]"
@@ -64,7 +64,7 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
           {/* Hover Overlay */}
           <div className="absolute inset-0 bg-[#292323]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
             <span className="text-white font-semibold border-2 border-white px-4 py-2">
-              View Project
+              See {getCategoryLabel(project.category)}
             </span>
           </div>
 

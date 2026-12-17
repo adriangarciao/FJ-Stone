@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 
@@ -52,11 +52,41 @@ export default function ImageLightbox({
     };
   }, [isOpen]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  // Move focus into the dialog on open; give it back to whatever opened it
+  // (e.g. the clicked thumbnail) on close.
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => {
+      opener?.focus?.();
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         onClose();
+        return;
+      }
+      // Keep Tab focus inside the dialog
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>('button');
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
         return;
       }
       if (!hasMultipleImages) return;
@@ -76,13 +106,30 @@ export default function ImageLightbox({
 
   const currentImage = images[index];
 
+  // Horizontal swipe on touch screens: left = next, right = previous
+  const handleTouchStart = (event: React.TouchEvent) => {
+    touchStartX.current = event.touches[0].clientX;
+  };
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    if (touchStartX.current === null || !hasMultipleImages) return;
+    const deltaX = event.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(deltaX) < 50) return;
+    setIndex((prev) =>
+      deltaX < 0 ? (prev + 1) % images.length : (prev - 1 + images.length) % images.length
+    );
+  };
+
   return createPortal(
     <div
+      ref={dialogRef}
       className="fixed inset-0"
       style={{ zIndex: 99999, isolation: 'isolate' }}
       role="dialog"
       aria-modal="true"
       aria-label="Image lightbox"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       {/* Backdrop */}
       <div
@@ -94,6 +141,7 @@ export default function ImageLightbox({
 
       {/* Close button */}
       <button
+        ref={closeButtonRef}
         type="button"
         aria-label="Close lightbox"
         onClick={onClose}

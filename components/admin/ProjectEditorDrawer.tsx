@@ -376,7 +376,7 @@ export default function ProjectEditorDrawer() {
                     placeholder="project-url-slug"
                   />
                   <p className="text-xs text-gray-400 mt-1">
-                    /portfolio/{slug || 'project-slug'}
+                    Old link /portfolio/{slug || 'project-slug'} redirects to its category section
                   </p>
                 </div>
               )}

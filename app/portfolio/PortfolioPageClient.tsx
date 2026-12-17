@@ -1,237 +1,169 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Pencil, Eye, EyeOff } from 'lucide-react';
-import { ProjectCard, Section, SectionHeader } from '@/components';
+import { Phone, Plus } from 'lucide-react';
+import { ImageLightbox } from '@/components';
 import { useEditModeOptional } from '@/components/admin';
+import CategoryNav from '@/components/portfolio/CategoryNav';
+import CategorySection from '@/components/portfolio/CategorySection';
 import type { Project } from '@/lib/types';
-import { getCategoryLabel } from '@/lib/categories';
+import type { ProjectCategory } from '@/lib/categories';
+import { getProjectImageUrl } from '@/lib/supabase/storage';
 
-interface PortfolioPageClientProps {
+export interface CategoryGroup {
+  category: ProjectCategory;
   projects: Project[];
-  filters: string[];
 }
 
-export default function PortfolioPageClient({
-  projects: initialProjects,
-  filters,
-}: PortfolioPageClientProps) {
+interface PortfolioPageClientProps {
+  groups: CategoryGroup[];
+  phone: string;
+}
+
+type LightboxState = { project: Project; index: number } | null;
+
+export default function PortfolioPageClient({ groups, phone }: PortfolioPageClientProps) {
   const router = useRouter();
   const editMode = useEditModeOptional();
   const isEditMode = editMode?.isEditMode ?? false;
   const openProjectEditor = editMode?.openProjectEditor;
   const projectRefreshKey = editMode?.projectRefreshKey ?? 0;
 
-  const [activeFilter, setActiveFilter] = useState<string>('All');
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
-  const [showUnpublished, setShowUnpublished] = useState(false);
+  const [lightbox, setLightbox] = useState<LightboxState>(null);
 
-  // Refresh projects when edit mode triggers a refresh
+  // Re-fetch server data after a project is saved in the edit drawer
   useEffect(() => {
     if (projectRefreshKey > 0) {
       router.refresh();
     }
   }, [projectRefreshKey, router]);
 
-  // Filter projects by category label and publish status
-  const filteredProjects = projects.filter((p) => {
-    const matchesFilter = activeFilter === 'All' || getCategoryLabel(p.category) === activeFilter;
-    const isVisible = p.is_published || (isEditMode && showUnpublished);
-    return matchesFilter && isVisible;
-  });
+  const navItems = useMemo(
+    () =>
+      groups.map(({ category, projects }) => ({
+        key: category.key,
+        label: category.label,
+        count: projects.length,
+      })),
+    [groups]
+  );
 
-  const handleEditProject = useCallback(
-    (project: Project) => {
-      openProjectEditor?.(project);
-    },
+  const lightboxImages = useMemo(
+    () =>
+      (lightbox?.project.images ?? []).map((image) => ({
+        src: getProjectImageUrl(image.storage_path),
+        alt: image.alt || image.caption || lightbox?.project.title,
+        caption: image.caption ?? lightbox?.project.title,
+      })),
+    [lightbox]
+  );
+
+  const handleOpen = useCallback((project: Project, index: number) => {
+    setLightbox({ project, index });
+  }, []);
+
+  const handleClose = useCallback(() => setLightbox(null), []);
+
+  const handleEdit = useCallback(
+    (project: Project) => openProjectEditor?.(project),
     [openProjectEditor]
   );
 
-  const handleNewProject = useCallback(() => {
-    openProjectEditor?.(null);
-  }, [openProjectEditor]);
-
-  const handleQuickTogglePublish = async (project: Project, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    try {
-      const response = await fetch(`/api/admin/projects/${project.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          is_published: !project.is_published,
-        }),
-      });
-
-      if (response.ok) {
-        // Update local state
-        setProjects((prev) =>
-          prev.map((p) =>
-            p.id === project.id ? { ...p, is_published: !p.is_published } : p
-          )
-        );
-      }
-    } catch (err) {
-      console.error('Failed to toggle publish status:', err);
-    }
-  };
+  const firstWithProjects = groups.findIndex((g) => g.projects.length > 0);
+  const telHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
 
   return (
     <>
-      {/* Hero Section */}
-      <section className="relative min-h-[50vh] flex items-center justify-center bg-[#292323] pt-20">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#292323] to-[#71706e]" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-20">
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-6">
-            Our Portfolio
-          </h1>
-          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-            Explore our collection of completed projects and see the quality
-            craftsmanship we bring to every job.
+      {/* Page header */}
+      <section className="bg-white pt-32 pb-12 lg:pt-40 lg:pb-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="text-sm font-semibold tracking-widest uppercase text-[#990303]">
+            Our Work
           </p>
-        </div>
-      </section>
+          <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900">
+            Hardscape Projects
+          </h1>
+          <p className="mt-6 text-lg text-gray-600 leading-relaxed max-w-2xl">
+            Paver patios, walkways, driveways, retaining walls and outdoor living across
+            Chicago&apos;s North Shore, Northwest Suburbs and Fox Valley.
+          </p>
 
-      {/* Portfolio Grid */}
-      <Section background="white">
-        {/* Admin Controls */}
-        {isEditMode && (
-          <div className="mb-8 p-4 bg-gray-50 border border-gray-200 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+          {isEditMode && (
+            <div className="mt-8 p-4 bg-gray-50 border border-gray-200 flex flex-wrap items-center justify-between gap-4">
               <button
-                onClick={handleNewProject}
+                type="button"
+                onClick={() => openProjectEditor?.(null)}
                 className="flex items-center gap-2 bg-[#990303] hover:bg-[#71706e] text-white px-4 py-2 font-medium transition-colors"
               >
                 <Plus size={18} />
                 New Project
               </button>
-              <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-600">
-                <input
-                  type="checkbox"
-                  checked={showUnpublished}
-                  onChange={(e) => setShowUnpublished(e.target.checked)}
-                  className="w-4 h-4"
-                />
-                Show unpublished projects
-              </label>
+              <p className="text-sm text-gray-500">
+                Showing published projects. Manage drafts in{' '}
+                <Link href="/admin/projects" className="underline hover:text-[#990303]">
+                  Admin → Projects
+                </Link>
+                .
+              </p>
             </div>
-            <p className="text-sm text-gray-500">
-              {filteredProjects.length} project{filteredProjects.length !== 1 ? 's' : ''}
-              {showUnpublished && ' (including drafts)'}
-            </p>
-          </div>
-        )}
-
-        {/* Filter Buttons */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12">
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              onClick={() => setActiveFilter(filter)}
-              className={`px-5 py-2 font-medium transition-all ${
-                activeFilter === filter
-                  ? 'bg-[#292323] text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {filter}
-            </button>
-          ))}
+          )}
         </div>
+      </section>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project, index) => (
-            <div key={project.id} className="relative group">
-              {/* Admin Overlay */}
-              {isEditMode && (
-                <div className="absolute inset-0 z-10 pointer-events-none">
-                  {/* Draft Badge */}
-                  {!project.is_published && (
-                    <div className="absolute top-2 right-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1">
-                      DRAFT
-                    </div>
-                  )}
-                  {/* Edit Controls */}
-                  <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto">
-                    <div className="flex items-center justify-between">
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleEditProject(project);
-                        }}
-                        className="flex items-center gap-1.5 bg-white text-gray-900 px-3 py-1.5 text-sm font-medium hover:bg-gray-100 transition-colors"
-                      >
-                        <Pencil size={14} />
-                        Edit
-                      </button>
-                      <button
-                        onClick={(e) => handleQuickTogglePublish(project, e)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors ${
-                          project.is_published
-                            ? 'bg-yellow-500 hover:bg-yellow-600 text-white'
-                            : 'bg-green-600 hover:bg-green-700 text-white'
-                        }`}
-                      >
-                        {project.is_published ? (
-                          <>
-                            <EyeOff size={14} />
-                            Unpublish
-                          </>
-                        ) : (
-                          <>
-                            <Eye size={14} />
-                            Publish
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-              <ProjectCard project={project} index={index} />
-            </div>
-          ))}
-        </div>
-
-        {/* Empty State */}
-        {filteredProjects.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-500 text-lg">
-              No projects found for this category.
-            </p>
-            {isEditMode && (
-              <button
-                onClick={handleNewProject}
-                className="mt-4 inline-flex items-center gap-2 bg-[#990303] hover:bg-[#71706e] text-white px-6 py-3 font-medium transition-colors"
-              >
-                <Plus size={18} />
-                Create Your First Project
-              </button>
-            )}
-          </div>
-        )}
-      </Section>
-
-      {/* CTA Section */}
-      <Section background="gray">
-        <div className="text-center">
-          <SectionHeader
-            title="Like What You See?"
-            subtitle="Let us help you create your dream outdoor space. Contact us for a free consultation and estimate."
+      {/* Sticky nav + category sections (the nav stops sticking at the CTA) */}
+      <div>
+        <CategoryNav items={navItems} />
+        {groups.map(({ category, projects }, i) => (
+          <CategorySection
+            key={category.key}
+            category={category}
+            projects={projects}
+            position={i + 1}
+            background={i % 2 === 0 ? 'white' : 'gray'}
+            isFirst={i === firstWithProjects}
+            isEditMode={isEditMode}
+            onOpen={handleOpen}
+            onEdit={handleEdit}
           />
-          <Link
-            href="/contact"
-            className="inline-block bg-[#990303] hover:bg-[#71706e] text-white border-2 border-white px-10 py-4 font-semibold text-lg transition-colors"
-          >
-            Start Your Project
-          </Link>
+        ))}
+      </div>
+
+      {/* Closing CTA */}
+      <section className="bg-[#292323] py-20 lg:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold text-white">
+            Planning a patio, walkway or driveway?
+          </h2>
+          <p className="mt-4 text-lg text-gray-300">
+            Free estimates across the Chicago suburbs.
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              href="/contact"
+              className="w-full sm:w-auto bg-[#990303] hover:bg-[#71706e] text-white border-2 border-white px-8 py-3.5 font-semibold transition-colors"
+            >
+              Request a Free Quote
+            </Link>
+            <a
+              href={telHref}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border-2 border-white text-white hover:bg-white hover:text-[#292323] px-8 py-3.5 font-semibold transition-colors"
+            >
+              <Phone size={18} />
+              {phone}
+            </a>
+          </div>
         </div>
-      </Section>
+      </section>
+
+      <ImageLightbox
+        key={lightbox ? `${lightbox.project.id}-${lightbox.index}` : 'closed'}
+        isOpen={lightbox !== null}
+        images={lightboxImages}
+        initialIndex={lightbox?.index ?? 0}
+        onClose={handleClose}
+      />
     </>
   );
 }
-
