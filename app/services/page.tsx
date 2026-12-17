@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   },
 };
 
+export const revalidate = 60;
+
 export default async function ServicesPage() {
   // Fetch all content blocks for the services page
   const contentBlocks = await getPageContentBlocks('services');

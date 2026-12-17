@@ -93,6 +93,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     // Revalidate pages
     revalidatePath('/admin/projects');
     revalidatePath('/portfolio');
+    revalidatePath('/');
     if (project?.slug) {
       revalidatePath(`/portfolio/${project.slug}`);
     }

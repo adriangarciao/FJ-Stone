@@ -1,4 +1,5 @@
-import { createClient } from './server';
+import 'server-only';
+import { createPublicClient } from './public';
 import type { ContentBlock } from '../types';
 
 /**
@@ -9,7 +10,7 @@ export async function getContentBlock(
   fallback?: string
 ): Promise<string> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('content_blocks')
       .select('value')
@@ -34,7 +35,7 @@ export async function getContentBlockFull(
   key: string
 ): Promise<ContentBlock | null> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('content_blocks')
       .select('*')
@@ -58,7 +59,7 @@ export async function getContentBlocks(
   keys: string[]
 ): Promise<Record<string, ContentBlock>> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('content_blocks')
       .select('*')
@@ -84,7 +85,7 @@ export async function getPageContentBlocks(
   page: string
 ): Promise<Record<string, ContentBlock>> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('content_blocks')
       .select('*')
