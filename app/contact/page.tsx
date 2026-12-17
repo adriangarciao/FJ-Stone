@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getSiteSettings } from '@/lib/supabase/queries';
-import { serviceTypes } from '@/lib/dummy-data';
+import { QUOTE_SERVICE_OPTIONS } from '@/lib/categories';
 import ContactPageClient from './ContactPageClient';
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default async function ContactPage() {
   return (
     <ContactPageClient
       siteSettings={siteSettings}
-      serviceTypes={serviceTypes}
+      serviceTypes={QUOTE_SERVICE_OPTIONS}
     />
   );
 }

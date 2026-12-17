@@ -7,6 +7,7 @@ import { Plus, Pencil, Eye, EyeOff } from 'lucide-react';
 import { ProjectCard, Section, SectionHeader } from '@/components';
 import { useEditModeOptional } from '@/components/admin';
 import type { Project } from '@/lib/types';
+import { getCategoryLabel } from '@/lib/categories';
 
 interface PortfolioPageClientProps {
   projects: Project[];
@@ -34,9 +35,9 @@ export default function PortfolioPageClient({
     }
   }, [projectRefreshKey, router]);
 
-  // Filter projects based on service type and publish status
+  // Filter projects by category label and publish status
   const filteredProjects = projects.filter((p) => {
-    const matchesFilter = activeFilter === 'All' || p.service_type === activeFilter;
+    const matchesFilter = activeFilter === 'All' || getCategoryLabel(p.category) === activeFilter;
     const isVisible = p.is_published || (isEditMode && showUnpublished);
     return matchesFilter && isVisible;
   });

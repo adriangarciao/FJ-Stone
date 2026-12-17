@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getPublishedProjects } from '@/lib/supabase/queries';
-import { serviceTypes } from '@/lib/dummy-data';
+import { PROJECT_CATEGORIES } from '@/lib/categories';
 import PortfolioPageClient from './PortfolioPageClient';
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const revalidate = 60;
 
 export default async function PortfolioPage() {
   const projects = await getPublishedProjects();
-  const filters = ['All', ...serviceTypes.filter((t) => t !== 'Other')];
+  const filters = ['All', ...PROJECT_CATEGORIES.map((c) => c.label)];
 
   return <PortfolioPageClient projects={projects} filters={filters} />;
 }

@@ -9,6 +9,7 @@ import { Section, ImageLightbox } from '@/components';
 import { useEditModeOptional } from '@/components/admin';
 import { getProjectImageUrl } from '@/lib/supabase/storage';
 import type { Project } from '@/lib/types';
+import { getCategoryLabel } from '@/lib/categories';
 
 interface ProjectDetailClientProps {
   project: Project;
@@ -205,7 +206,7 @@ export default function ProjectDetailClient({
               </Link>
               <div className="mt-4">
                 <span className="inline-block bg-[#990303] text-white border-2 border-white text-sm font-semibold px-3 py-1 mb-4">
-                  {project.service_type}
+                  {getCategoryLabel(project.category)}
                 </span>
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white">
@@ -306,9 +307,9 @@ export default function ProjectDetailClient({
 
             <div className="space-y-4 mb-8">
               <div className="flex items-center justify-between py-3 border-b border-gray-200">
-                <span className="text-gray-500">Service Type</span>
+                <span className="text-gray-500">Category</span>
                 <span className="font-semibold text-gray-900">
-                  {project.service_type}
+                  {getCategoryLabel(project.category)}
                 </span>
               </div>
               {project.location && (
@@ -376,7 +377,7 @@ export default function ProjectDetailClient({
                     </div>
                     <div className="absolute top-4 left-4">
                       <span className="bg-[#990303] text-white border-2 border-white text-xs font-semibold px-3 py-1">
-                        {relatedProject.service_type}
+                        {getCategoryLabel(relatedProject.category)}
                       </span>
                     </div>
                   </div>

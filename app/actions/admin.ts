@@ -3,6 +3,7 @@
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { z } from 'zod';
+import { CATEGORY_KEYS } from '@/lib/categories';
 
 // Helper to check if user is admin
 async function checkIsAdmin() {
@@ -20,7 +21,11 @@ const projectSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   slug: z.string().min(1, 'Slug is required'),
   location: z.string().min(1, 'Location is required'),
-  service_type: z.string().min(1, 'Service type is required'),
+  category: z.enum(CATEGORY_KEYS, { message: 'Please pick a category' }),
+  completed_on: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Completion date must be YYYY-MM-DD')
+    .nullable(),
   description: z.string().min(1, 'Description is required'),
   featured: z.boolean().optional(),
   is_published: z.boolean().optional(),
@@ -33,7 +38,8 @@ export async function createProject(formData: FormData) {
     title: formData.get('title') as string,
     slug: formData.get('slug') as string,
     location: formData.get('location') as string,
-    service_type: formData.get('service_type') as string,
+    category: formData.get('category') as string,
+    completed_on: (formData.get('completed_on') as string) || null,
     description: formData.get('description') as string,
     featured: formData.get('featured') === 'true',
     is_published: formData.get('is_published') === 'true',
@@ -68,7 +74,8 @@ export async function updateProject(projectId: string, formData: FormData) {
     title: formData.get('title') as string,
     slug: formData.get('slug') as string,
     location: formData.get('location') as string,
-    service_type: formData.get('service_type') as string,
+    category: formData.get('category') as string,
+    completed_on: (formData.get('completed_on') as string) || null,
     description: formData.get('description') as string,
     featured: formData.get('featured') === 'true',
     is_published: formData.get('is_published') === 'true',

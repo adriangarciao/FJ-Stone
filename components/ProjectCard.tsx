@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Project } from '@/lib/types';
 import { getProjectImageUrl } from '@/lib/supabase/storage';
 import { usePreloadedLazyLoad } from '@/hooks/usePreloadedLazyLoad';
+import { getCategoryLabel } from '@/lib/categories';
 
 interface ProjectCardProps {
   project: Project;
@@ -67,10 +68,10 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
             </span>
           </div>
 
-          {/* Service Type Tag */}
+          {/* Category Tag */}
           <div className="absolute top-4 left-4">
             <span className="bg-[#990303] text-white border-2 border-white text-xs font-semibold px-3 py-1">
-              {project.service_type}
+              {getCategoryLabel(project.category)}
             </span>
           </div>
         </div>

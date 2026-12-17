@@ -1,5 +1,5 @@
 import { Review, SiteSettings, Service } from './types';
-import { portfolioProjects, getCategories } from '@/src/data/portfolioImages';
+import { portfolioProjects } from '@/src/data/portfolioImages';
 
 export const siteSettings: SiteSettings = {
   id: 1,
@@ -133,5 +133,3 @@ export const reviews: Review[] = [
   },
 ];
 
-// Service types derived from actual project categories
-export const serviceTypes = getCategories();

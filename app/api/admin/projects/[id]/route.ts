@@ -66,7 +66,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const updateData: Record<string, unknown> = {};
     if (data.title !== undefined) updateData.title = data.title;
     if (data.slug !== undefined) updateData.slug = data.slug;
-    if (data.service_type !== undefined) updateData.service_type = data.service_type;
+    if (data.category !== undefined) updateData.category = data.category;
+    if (data.completed_on !== undefined) updateData.completed_on = data.completed_on;
     if (data.description !== undefined) updateData.description = data.description;
     if (data.location !== undefined) updateData.location = data.location;
     if (data.featured !== undefined) updateData.featured = data.featured;

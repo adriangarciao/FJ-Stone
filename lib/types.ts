@@ -1,9 +1,15 @@
+import type { ProjectCategoryKey } from './categories';
+
 export interface Project {
   id: string;
   title: string;
   slug: string;
   location: string;
-  service_type: string;
+  category: ProjectCategoryKey;
+  /** Completion date (YYYY-MM-DD), shown on the portfolio when set. */
+  completed_on?: string | null;
+  /** @deprecated Replaced by `category`; dropped after phase 4. */
+  service_type?: string | null;
   description: string;
   featured: boolean;
   is_published: boolean;

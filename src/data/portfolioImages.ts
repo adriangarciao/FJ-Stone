@@ -1,4 +1,5 @@
 import type { Project, ProjectImage } from '@/lib/types';
+import type { ProjectCategoryKey } from '@/lib/categories';
 
 export interface PortfolioImageData {
   src: string;
@@ -461,12 +462,34 @@ export const portfolioProjectsRaw: PortfolioProjectData[] = [
   }
 ];
 
+// Local project id -> category key (same mapping as the 20261216 migration;
+// local ids 410-residence-brick and modern-white-siding-patio differ from prod).
+const LOCAL_CATEGORY: Record<string, ProjectCategoryKey> = {
+  'modern-white-siding-patio': 'paver-patios',
+  'backyard-patio-pergola': 'paver-patios',
+  'backyard-patio-trees': 'paver-patios',
+  'unilock-patio-wall': 'paver-patios',
+  'outdoor-fireplace-patio': 'paver-patios',
+  'brick-ranch-paver-walkway': 'walkways',
+  'flagstone-walkway-tudor': 'walkways',
+  'side-yard-walkway': 'walkways',
+  'paver-walkway-residential': 'walkways',
+  'paver-driveway': 'driveways',
+  'dunkin-donuts-concrete': 'driveways',
+  'retaining-wall-landscape': 'retaining-walls',
+  'limestone-seating-wall': 'outdoor-living',
+  'firepit-stepping-stones': 'outdoor-living',
+  'backyard-firepit': 'outdoor-living',
+  'gazebo-stonework': 'outdoor-living',
+};
+
 // Convert raw data to Project format for use with existing components
 export const portfolioProjects: Project[] = portfolioProjectsRaw.map((project, index) => ({
   id: project.id,
   title: project.title,
   slug: project.id,
   location: 'Chicagoland Area',
+  category: LOCAL_CATEGORY[project.id] ?? 'masonry',
   service_type: project.category,
   description: project.description,
   featured: index < 6, // First 6 are featured
@@ -491,16 +514,6 @@ export const getAllImages = (): (PortfolioImageData & { projectId: string; proje
       projectTitle: project.title
     }))
   );
-};
-
-// Helper function to get projects by category
-export const getProjectsByCategory = (category: string): Project[] => {
-  return portfolioProjects.filter(project => project.service_type === category);
-};
-
-// Get all unique categories
-export const getCategories = (): string[] => {
-  return [...new Set(portfolioProjects.map(project => project.service_type))];
 };
 
 // Get featured projects
