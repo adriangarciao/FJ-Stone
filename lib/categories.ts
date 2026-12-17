@@ -12,6 +12,8 @@ export const PROJECT_CATEGORIES = [
     key: 'paver-patios',
     label: 'Paver Patios',
     tier: 'primary',
+    /** Used in "Get a quote for …" links. */
+    quotePhrase: 'a paver patio',
     // TODO(adrian): confirm wording for all blurbs
     blurb:
       'Paver and natural stone patios built on a properly excavated, compacted base so they stay flat for decades.',
@@ -20,6 +22,7 @@ export const PROJECT_CATEGORIES = [
     key: 'walkways',
     label: 'Walkways',
     tier: 'primary',
+    quotePhrase: 'a walkway',
     blurb:
       'Paver, flagstone and concrete walkways that connect your entry, yard and outdoor spaces.',
   },
@@ -27,12 +30,14 @@ export const PROJECT_CATEGORIES = [
     key: 'driveways',
     label: 'Driveways',
     tier: 'primary',
+    quotePhrase: 'a driveway',
     blurb: 'Paver driveways and borders designed for drainage, load and curb appeal.',
   },
   {
     key: 'retaining-walls',
     label: 'Retaining Walls',
     tier: 'primary',
+    quotePhrase: 'a retaining wall',
     blurb:
       'Segmental block and natural stone retaining walls that turn slopes into usable yard.',
   },
@@ -40,6 +45,7 @@ export const PROJECT_CATEGORIES = [
     key: 'outdoor-living',
     label: 'Outdoor Living',
     tier: 'primary',
+    quotePhrase: 'an outdoor living space',
     blurb:
       'Fire pits, seating walls, pavilions and outdoor fireplaces built around your patio.',
   },
@@ -47,6 +53,7 @@ export const PROJECT_CATEGORIES = [
     key: 'masonry',
     label: 'Masonry & Stonework',
     tier: 'secondary',
+    quotePhrase: 'masonry work',
     blurb: 'Brick, stone veneer, chimneys, fireplaces and commercial concrete work.',
   },
 ] as const;

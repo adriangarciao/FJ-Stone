@@ -1,13 +1,9 @@
 import { MetadataRoute } from 'next';
-import { getPublishedProjects } from '@/lib/supabase/queries';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://fjstoneservices.com';
-
-  // Get all published projects for dynamic routes
-  const projects = await getPublishedProjects();
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -49,13 +45,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Dynamic project pages
-  const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: `${baseUrl}/portfolio/${project.slug}`,
-    lastModified: new Date(project.created_at),
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
-
-  return [...staticPages, ...projectPages];
+  // No per-project URLs: jobs live in category sections on /portfolio.
+  return staticPages;
 }
