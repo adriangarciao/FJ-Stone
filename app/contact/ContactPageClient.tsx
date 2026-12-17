@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, Send, CheckCircle, Upload, X } from 'lucide-react';
 import { Section } from '@/components';
 import { submitQuoteRequest } from '@/app/actions/quote';
 import { quoteRequestSchema, validateFile, FILE_CONSTRAINTS } from '@/lib/validations';
 import type { SiteSettings } from '@/lib/types';
+import { getCategory } from '@/lib/categories';
 
 interface ContactPageClientProps {
   siteSettings: SiteSettings;
@@ -33,6 +34,17 @@ export default function ContactPageClient({
 
   const formRef = useRef<HTMLFormElement>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const serviceSelectRef = useRef<HTMLSelectElement>(null);
+
+  // Pre-select the service from ?service=<category key> (e.g. links from the
+  // portfolio and services pages). Read on the client so the page stays static.
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get('service');
+    const label = getCategory(key)?.label;
+    if (label && serviceSelectRef.current) {
+      serviceSelectRef.current.value = label;
+    }
+  }, []);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -376,6 +388,7 @@ export default function ContactPageClient({
                     <select
                       id="service_type"
                       name="service_type"
+                      ref={serviceSelectRef}
                       className={`w-full px-4 py-3 border ${
                         errors.service_type ? 'border-red-500' : 'border-gray-300'
                       } focus:outline-none focus:border-[#990303] transition-colors bg-white`}

@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { X, Save, Loader2, Trash2, Eye, EyeOff, Star } from 'lucide-react';
 import { useEditMode } from './EditModeContext';
 import { ImageManager } from './ImageManager';
-import { serviceTypes } from '@/lib/dummy-data';
+import { PROJECT_CATEGORIES } from '@/lib/categories';
 import type { Project } from '@/lib/types';
 
 export default function ProjectEditorDrawer() {
@@ -18,7 +18,8 @@ export default function ProjectEditorDrawer() {
   // Form state
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
-  const [serviceType, setServiceType] = useState('');
+  const [category, setCategory] = useState('');
+  const [completedOn, setCompletedOn] = useState('');
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
   const [featured, setFeatured] = useState(false);
@@ -40,7 +41,8 @@ export default function ProjectEditorDrawer() {
     if (activeProject) {
       setTitle(activeProject.title);
       setSlug(activeProject.slug);
-      setServiceType(activeProject.service_type);
+      setCategory(activeProject.category ?? '');
+      setCompletedOn(activeProject.completed_on ?? '');
       setDescription(activeProject.description);
       setLocation(activeProject.location || '');
       setFeatured(activeProject.featured);
@@ -53,7 +55,8 @@ export default function ProjectEditorDrawer() {
     } else if (isCreatingProject) {
       setTitle('');
       setSlug('');
-      setServiceType('');
+      setCategory('');
+      setCompletedOn('');
       setDescription('');
       setLocation('');
       setFeatured(false);
@@ -72,7 +75,8 @@ export default function ProjectEditorDrawer() {
       const changed =
         title !== activeProject.title ||
         slug !== activeProject.slug ||
-        serviceType !== activeProject.service_type ||
+        category !== (activeProject.category ?? '') ||
+        completedOn !== (activeProject.completed_on ?? '') ||
         description !== activeProject.description ||
         location !== (activeProject.location || '') ||
         featured !== activeProject.featured ||
@@ -84,7 +88,8 @@ export default function ProjectEditorDrawer() {
   }, [
     title,
     slug,
-    serviceType,
+    category,
+    completedOn,
     description,
     location,
     featured,
@@ -122,7 +127,8 @@ export default function ProjectEditorDrawer() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             title,
-            service_type: serviceType,
+            category,
+            completed_on: completedOn || null,
             description,
             location,
             featured,
@@ -149,7 +155,8 @@ export default function ProjectEditorDrawer() {
           body: JSON.stringify({
             title,
             slug,
-            service_type: serviceType,
+            category,
+            completed_on: completedOn || null,
             description,
             location,
             featured,
@@ -374,25 +381,36 @@ export default function ProjectEditorDrawer() {
                 </div>
               )}
 
-              {/* Service Type */}
+              {/* Category */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Service Type <span className="text-red-500">*</span>
+                  Category <span className="text-red-500">*</span>
                 </label>
                 <select
-                  value={serviceType}
-                  onChange={(e) => setServiceType(e.target.value)}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-4 py-2.5 border border-gray-300 focus:outline-none focus:border-[#990303] bg-white"
                 >
-                  <option value="">Select service type</option>
-                  {serviceTypes
-                    .filter((t) => t !== 'Other')
-                    .map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
+                  <option value="">Select a category</option>
+                  {PROJECT_CATEGORIES.map((c) => (
+                    <option key={c.key} value={c.key}>
+                      {c.label}
+                    </option>
+                  ))}
                 </select>
+              </div>
+
+              {/* Completion date */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Completed on <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <input
+                  type="date"
+                  value={completedOn}
+                  onChange={(e) => setCompletedOn(e.target.value)}
+                  className="w-full px-4 py-2.5 border border-gray-300 focus:outline-none focus:border-[#990303] bg-white"
+                />
               </div>
 
               {/* Location */}

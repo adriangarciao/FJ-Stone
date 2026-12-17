@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { CATEGORY_KEYS } from '@/lib/categories';
 
 // Security: Prevent header injection and HTML injection
 const noInjection = (val: string) =>
@@ -18,12 +19,13 @@ export const createProjectSchema = z.object({
     .max(80, 'Title must be 80 characters or less')
     .transform((val) => val.trim())
     .refine(noInjection, 'Invalid characters in title'),
-  service_type: z
+  category: z.enum(CATEGORY_KEYS, { message: 'Please pick a category' }),
+  completed_on: z
     .string()
-    .min(1, 'Service type is required')
-    .max(40, 'Service type must be 40 characters or less')
-    .transform((val) => val.trim())
-    .refine(noInjection, 'Invalid characters in service type'),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Completion date must be YYYY-MM-DD')
+    .nullable()
+    .optional()
+    .or(z.literal('').transform(() => null)),
   description: z
     .string()
     .min(1, 'Description is required')
@@ -53,13 +55,13 @@ export const updateProjectSchema = z.object({
     .max(100, 'Slug must be 100 characters or less')
     .regex(slugRegex, 'Slug must be URL-safe (lowercase letters, numbers, hyphens)')
     .optional(),
-  service_type: z
+  category: z.enum(CATEGORY_KEYS, { message: 'Please pick a category' }).optional(),
+  completed_on: z
     .string()
-    .min(1, 'Service type is required')
-    .max(40, 'Service type must be 40 characters or less')
-    .transform((val) => val.trim())
-    .refine(noInjection, 'Invalid characters in service type')
-    .optional(),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Completion date must be YYYY-MM-DD')
+    .nullable()
+    .optional()
+    .or(z.literal('').transform(() => null)),
   description: z
     .string()
     .min(1, 'Description is required')

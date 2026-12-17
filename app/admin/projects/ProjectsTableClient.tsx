@@ -7,6 +7,7 @@ import { Edit, Trash2, Eye, EyeOff, Star } from 'lucide-react';
 import { deleteProject } from '@/app/actions/admin';
 import { getProjectImageUrl } from '@/lib/supabase/storage';
 import type { Project } from '@/lib/types';
+import { getCategoryLabel } from '@/lib/categories';
 
 interface ProjectsTableClientProps {
   projects: Project[];
@@ -37,7 +38,7 @@ export default function ProjectsTableClient({ projects }: ProjectsTableClientPro
                 Project
               </th>
               <th className="text-left px-6 py-4 text-sm font-semibold text-gray-900">
-                Service Type
+                Category
               </th>
               <th className="text-left px-6 py-4 text-sm font-semibold text-gray-900">
                 Location
@@ -91,7 +92,7 @@ export default function ProjectsTableClient({ projects }: ProjectsTableClientPro
                     </div>
                   </td>
                   <td className="px-6 py-4 text-gray-600">
-                    {project.service_type}
+                    {getCategoryLabel(project.category)}
                   </td>
                   <td className="px-6 py-4 text-gray-600">{project.location}</td>
                   <td className="px-6 py-4">

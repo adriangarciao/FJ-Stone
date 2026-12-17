@@ -7,7 +7,7 @@ import Image from 'next/image';
 import { ArrowLeft, Save, Upload, Trash2, X } from 'lucide-react';
 import { createProject, updateProject, uploadProjectImage, deleteProjectImage } from '@/app/actions/admin';
 import { getProjectImageUrl } from '@/lib/supabase/storage';
-import { serviceTypes } from '@/lib/dummy-data';
+import { PROJECT_CATEGORIES } from '@/lib/categories';
 import type { Project } from '@/lib/types';
 
 interface ProjectFormClientProps {
@@ -141,23 +141,36 @@ export default function ProjectFormClient({ project }: ProjectFormClientProps) {
 
               <div className="grid sm:grid-cols-2 gap-6">
                 <div>
-                  <label htmlFor="service_type" className="block text-sm font-medium text-gray-700 mb-2">
-                    Service Type <span className="text-red-500">*</span>
+                  <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
+                    Category <span className="text-red-500">*</span>
                   </label>
                   <select
-                    id="service_type"
-                    name="service_type"
-                    defaultValue={project?.service_type}
+                    id="category"
+                    name="category"
+                    defaultValue={project?.category ?? ''}
                     required
                     className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#990303] bg-white"
                   >
-                    <option value="">Select service type</option>
-                    {serviceTypes.filter(t => t !== 'Other').map((type) => (
-                      <option key={type} value={type}>
-                        {type}
+                    <option value="">Select a category</option>
+                    {PROJECT_CATEGORIES.map((c) => (
+                      <option key={c.key} value={c.key}>
+                        {c.label}
                       </option>
                     ))}
                   </select>
+                </div>
+
+                <div>
+                  <label htmlFor="completed_on" className="block text-sm font-medium text-gray-700 mb-2">
+                    Completed on <span className="text-gray-400 font-normal">(optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    id="completed_on"
+                    name="completed_on"
+                    defaultValue={project?.completed_on ?? ''}
+                    className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#990303] bg-white"
+                  />
                 </div>
 
                 <div>

@@ -60,7 +60,8 @@ export async function POST(request: NextRequest) {
       .insert({
         title: data.title,
         slug,
-        service_type: data.service_type,
+        category: data.category,
+        completed_on: data.completed_on ?? null,
         description: data.description,
         location: data.location || '',
         featured: data.featured ?? false,
