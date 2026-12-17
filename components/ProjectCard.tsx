@@ -52,7 +52,6 @@ export default function ProjectCard({ project, index = 0 }: ProjectCardProps) {
               src={imageSrc}
               alt={imageAlt}
               fill
-              priority={index < 3}
               onLoad={() => setIsLoaded(true)}
               className={`object-cover transition-[opacity,transform] duration-300 group-hover:scale-105 ${
                 isLoaded ? 'opacity-100' : 'opacity-0'

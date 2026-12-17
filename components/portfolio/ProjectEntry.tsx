@@ -85,7 +85,7 @@ export default function ProjectEntry({
               fallbackAlt={project.title}
               label={`Open photo 1 of ${images.length}: ${project.title}`}
               sizes="(max-width: 1024px) 100vw, 66vw"
-              priority={priority}
+              preload={priority}
               onOpen={() => onOpen(0)}
             />
             {thumbs.length > 0 && (
